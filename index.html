@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Цифровой переводчик симптомов — MVP</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2e;
+      --card2:#0f172a;
+      --text:#e8eefc;
+      --muted:#9db0d0;
+      --line:#263554;
+      --accent:#5eead4;
+      --accent2:#60a5fa;
+      --danger:#fb7185;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(96,165,250,.25), transparent 60%),
+                  radial-gradient(900px 600px at 100% 0%, rgba(94,234,212,.18), transparent 55%),
+                  linear-gradient(180deg, #070b14, var(--bg));
+      min-height:100vh;
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 80px}
+    .top{
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(96,165,250,.95), rgba(94,234,212,.9));
+      box-shadow: var(--shadow);
+    }
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .subtitle{margin:6px 0 0;color:var(--muted);max-width:720px;line-height:1.45}
+    .pillbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .pill{
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      padding:8px 10px;border-radius:999px;color:var(--muted);
+      font-size:12px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:16px;
+      margin-top:14px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background: rgba(0,0,0,.12);
+    }
+    .card .hd h2{
+      margin:0; font-size:14px; letter-spacing:.3px; text-transform:uppercase; color:var(--muted);
+    }
+    .card .bd{padding:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width: 620px){ .row{grid-template-columns:1fr} }
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,42,.6);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:96px;resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(94,234,212,.55);
+      box-shadow: 0 0 0 4px rgba(94,234,212,.12);
+    }
+    .hint{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.4}
+    .warn{
+      margin:0;
+      padding:12px 14px;
+      border-radius: 14px;
+      background: rgba(251,113,133,.10);
+      border: 1px solid rgba(251,113,133,.25);
+      color: #ffd1da;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .steps{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:99px;
+      background: rgba(255,255,255,.15);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .dot.on{background: rgba(96,165,250,.95); border-color: rgba(96,165,250,.75)}
+    .dot.done{background: rgba(94,234,212,.95); border-color: rgba(94,234,212,.75)}
+    .footerbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      margin-top:14px;
+      padding:12px 14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      font-weight:600;
+    }
+    button.primary{
+      background: linear-gradient(135deg, rgba(96,165,250,.95), rgba(94,234,212,.9));
+      border-color: transparent;
+      color: #07111e;
+    }
+    button.danger{
+      background: rgba(251,113,133,.15);
+      border-color: rgba(251,113,133,.35);
+      color:#ffd1da;
+    }
+    button:disabled{
+      opacity:.55; cursor:not-allowed;
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .report{
+      white-space:pre-wrap;
+      background: rgba(15,23,42,.7);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding:14px;
+      min-height: 220px;
+      line-height:1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12.5px;
+      color: #dbe7ff;
+    }
+    .tag{
+      display:inline-block;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      margin-right:8px;
+    }
+    .kpi{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .kpi b{color:var(--text)}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:12px 0}
+    .sr{position:absolute;left:-9999px}
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      max-width: 380px;
+      display:none;
+    }
+    .toast.show{display:block}
+    .mini{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      color: var(--muted); font-size:12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Цифровой переводчик симптомов (MVP)</h1>
+          <p class="subtitle">
+            Приложение задаёт уточняющие вопросы и формирует <b>структурный отчёт для врача</b>.
+            <span class="tag">Не диагноз</span><span class="tag">Не лечение</span><span class="tag">Только коммуникация</span>
+          </p>
+        </div>
+      </div>
+      <div class="pillbar">
+        <span class="pill">10–15 вопросов</span>
+        <span class="pill">Отчёт можно копировать</span>
+        <span class="pill">Безопасный MVP</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Form -->
+      <section class="card" aria-label="Анкета">
+        <div class="hd">
+          <h2>Анкета симптомов</h2>
+          <div class="mini">
+            <span id="progressText">Шаг 1 из 4</span>
+          </div>
+        </div>
+        <div class="bd">
+          <p class="warn" id="safety">
+            Важно: это приложение <b>не ставит диагноз</b> и <b>не назначает лечение</b>.
+            Если боль сильная, есть потеря сознания, выраженная одышка, кровь, сильная слабость или резкое ухудшение —
+            нужно обратиться за срочной медицинской помощью.
+          </p>
+
+          <div class="steps" id="steps" aria-label="Прогресс"></div>
+
+          <div class="divider"></div>
+
+          <!-- Step containers -->
+          <form id="form">
+            <div class="step" data-step="1">
+              <div class="row">
+                <div>
+                  <label for="complaint">Основная жалоба</label>
+                  <select id="complaint" required>
+                    <option value="abdominal_pain">Болит живот</option>
+                    <option value="headache">Головная боль</option>
+                    <option value="fever">Температура / жар</option>
+                    <option value="general_unwell">Плохо себя чувствую (общее)</option>
+                    <option value="custom">Другое (впишу)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="age">Возраст (опционально)</label>
+                  <input id="age" inputmode="numeric" placeholder="Например: 16" />
+                </div>
+              </div>
+
+              <div style="margin-top:12px">
+                <label for="mainText">Опишите своими словами (1–2 предложения)</label>
+                <textarea id="mainText" required placeholder="Например: болит справа внизу живота, началось сегодня утром."></textarea>
+                <div class="hint">Это поможет правильно подобрать уточняющие вопросы.</div>
+              </div>
+
+              <div id="customComplaintWrap" style="display:none;margin-top:12px">
+                <label for="customComplaint">Если «Другое» — что именно?</label>
+                <input id="customComplaint" placeholder="Например: боль в горле" />
+              </div>
+            </div>
+
+            <div class="step" data-step="2" style="display:none">
+              <div id="dynamicStep2"></div>
+            </div>
+
+            <div class="step" data-step="3" style="display:none">
+              <div class="row">
+                <div>
+                  <label for="temperature">Температура (°C)</label>
+                  <input id="temperature" inputmode="decimal" placeholder="Например: 37.8" />
+                </div>
+                <div>
+                  <label for="nausea">Тошнота</label>
+                  <select id="nausea">
+                    <option value="">Не знаю / нет данных</option>
+                    <option value="да">Да</option>
+                    <option value="нет">Нет</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <div>
+                  <label for="vomit">Рвота</label>
+                  <select id="vomit">
+                    <option value="">Не знаю / нет данных</option>
+                    <option value="да">Да</option>
+                    <option value="нет">Нет</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="stoolChanges">Стул: изменения (опционально)</label>
+                  <input id="stoolChanges" placeholder="например: диарея / запор / без изменений" />
+                </div>
+              </div>
+
+              <div style="margin-top:12px">
+                <label for="notes">Дополнительные детали (опционально)</label>
+                <textarea id="notes" placeholder="Например: усиливается при ходьбе, нет аппетита, была простуда 3 дня назад."></textarea>
+              </div>
+            </div>
+
+            <div class="step" data-step="4" style="display:none">
+              <div class="row">
+                <div>
+                  <label for="durationHours">Длительность (часы) — если знаете</label>
+                  <input id="durationHours" inputmode="decimal" placeholder="Например: 6" />
+                </div>
+                <div>
+                  <label for="started">Когда началось?</label>
+                  <input id="started" placeholder="Например: сегодня в 07:00 / вчера вечером" />
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px">
+                <div>
+                  <label for="pattern">Характер течения</label>
+                  <select id="pattern">
+                    <option value="">Не знаю</option>
+                    <option value="постоянно">Постоянно</option>
+                    <option value="волнами">Волнами</option>
+                    <option value="усиливается/ослабевает">Усиливается/ослабевает</option>
+                    <option value="затрудняюсь ответить">Затрудняюсь</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="severity">Интенсивность (0–10)</label>
+                  <input id="severity" type="range" min="0" max="10" value="5" />
+                  <div class="hint">Текущее значение: <b id="sevValue">5</b></div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px">
+                <label for="meds">Что уже пробовали? (опционально)</label>
+                <input id="meds" placeholder="например: ибупрофен 200 мг — помог / не помог" />
+              </div>
+            </div>
+          </form>
+
+          <div class="footerbar">
+            <div class="small" id="helperText">Заполните шаг 1 и нажмите «Далее».</div>
+            <div class="btns">
+              <button id="backBtn" type="button" disabled>Назад</button>
+              <button id="nextBtn" type="button" class="primary">Далее</button>
+              <button id="resetBtn" type="button" class="danger">Сбросить</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Report -->
+      <aside class="card" aria-label="Отчёт">
+        <div class="hd">
+          <h2>Структурный отчёт для врача</h2>
+          <div class="btns">
+            <button id="copyBtn" type="button">Копировать</button>
+            <button id="downloadBtn" type="button">Скачать .txt</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="kpi">
+            <span class="tag" id="kpiStatus">Черновик</span>
+            <span class="small" id="kpiComplete">Заполнено: 0%</span>
+          </div>
+          <div class="divider"></div>
+          <div id="report" class="report" aria-live="polite"></div>
+          <div class="hint">
+            Совет: покажите отчёт врачу — это экономит время на уточнения.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+    }
+
+    function safeStr(v){
+      if(v === undefined || v === null) return "";
+      return String(v).trim();
+    }
+
+    // ---------- State ----------
+    const state = {
+      step: 1,
+      answers: {
+        complaint: "abdominal_pain",
+        age: "",
+        mainText: "",
+        customComplaint: "",
+
+        // dynamic step2 fields will be added
+        painArea: "",
+        painAreaOther: "",
+        painType: "",
+        painTypeOther: "",
+        triggersFood: "",
+        cough: "",
+        lightSensitivity: "",
+        locationHead: "",
+
+        temperature: "",
+        nausea: "",
+        vomit: "",
+        stoolChanges: "",
+        notes: "",
+
+        durationHours: "",
+        started: "",
+        pattern: "",
+        severity: 5,
+        meds: ""
+      }
+    };
+
+    const totalSteps = 4;
+
+    const complaintLabels = {
+      abdominal_pain: "Боль в животе",
+      headache: "Головная боль",
+      fever: "Температура / жар",
+      general_unwell: "Общее недомогание",
+      custom: "Другое"
+    };
+
+    // ---------- Build step dots ----------
+    function renderSteps(){
+      const steps = $("steps");
+      steps.innerHTML = "";
+      for(let i=1;i<=totalSteps;i++){
+        const d = document.createElement("div");
+        d.className = "dot" + (i < state.step ? " done" : (i === state.step ? " on" : ""));
+        d.title = "Шаг " + i;
+        steps.appendChild(d);
+      }
+      $("progressText").textContent = `Шаг ${state.step} из ${totalSteps}`;
+    }
+
+    // ---------- Dynamic Step 2 (depends on complaint) ----------
+    function renderStep2(){
+      const wrap = $("dynamicStep2");
+      const c = state.answers.complaint;
+
+      const common = `
+        <div class="row">
+          <div>
+            <label for="painType">Как ощущается? (характер)</label>
+            <select id="painType">
+              <option value="">Не знаю</option>
+              <option value="тянущая">Тянет</option>
+              <option value="резкая">Режет (резкая)</option>
+              <option value="колющая">Колет</option>
+              <option value="жгучая">Жжёт</option>
+              <option value="ноющая">Ноет</option>
+              <option value="схваткообразная">Схваткообразная</option>
+              <option value="другое">Другое</option>
+            </select>
+          </div>
+          <div id="painTypeOtherBox" style="display:none">
+            <label for="painTypeOther">Если «Другое» — опишите</label>
+            <input id="painTypeOther" placeholder="Например: распирающая" />
+          </div>
+        </div>
+      `;
+
+      if(c === "abdominal_pain"){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label for="painArea">Где именно болит?</label>
+              <select id="painArea">
+                <option value="">Не знаю</option>
+                <option value="Правый нижний квадрант">Правый нижний квадрант</option>
+                <option value="Левый нижний квадрант">Левый нижний квадрант</option>
+                <option value="Правый верхний квадрант">Правый верхний квадрант</option>
+                <option value="Левый верхний квадрант">Левый верхний квадрант</option>
+                <option value="Эпигастрий (верх по центру)">Эпигастрий (верх по центру)</option>
+                <option value="Околопупочная область">Околопупочная область</option>
+                <option value="Низ живота (над лобком)">Низ живота (над лобком)</option>
+                <option value="По всему животу">По всему животу</option>
+                <option value="Другое">Другое</option>
+              </select>
+              <div class="hint">В полной версии здесь может быть картинка тела.</div>
+            </div>
+            <div id="painAreaOtherBox" style="display:none">
+              <label for="painAreaOther">Если «Другое» — где?</label>
+              <input id="painAreaOther" placeholder="Например: справа под ребром" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px">${common}</div>
+
+          <div style="margin-top:12px" class="row">
+            <div>
+              <label for="triggersFood">Усиливается после еды?</label>
+              <select id="triggersFood">
+                <option value="">Не знаю</option>
+                <option value="да">Да</option>
+                <option value="нет">Нет</option>
+              </select>
+            </div>
+            <div>
+              <label for="movementWorse">Усиливается при движении?</label>
+              <select id="movementWorse">
+                <option value="">Не знаю</option>
+                <option value="да">Да</option>
+                <option value="нет">Нет</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        // attach listeners
+        setTimeout(()=>{
+          const painArea = $("painArea");
+          const painAreaOtherBox = $("painAreaOtherBox");
+          const painAreaOther = $("painAreaOther");
+          const painType = $("painType");
+          const painTypeOtherBox = $("painTypeOtherBox");
+          const painTypeOther = $("painTypeOther");
+
+          painArea.value = state.answers.painArea || "";
+          painType.value = state.answers.painType || "";
+          if(state.answers.painArea === "Другое") painAreaOtherBox.style.display = "block";
+          if(state.answers.painType === "другое") painTypeOtherBox.style.display = "block";
+          painAreaOther.value = state.answers.painAreaOther || "";
+          painTypeOther.value = state.answers.painTypeOther || "";
+
+          painArea.addEventListener("change", ()=>{
+            state.answers.painArea = painArea.value;
+            painAreaOtherBox.style.display = (painArea.value === "Другое") ? "block" : "none";
+            renderReport();
+          });
+          painAreaOther?.addEventListener("input", ()=>{
+            state.answers.painAreaOther = painAreaOther.value;
+            renderReport();
+          });
+
+          painType.addEventListener("change", ()=>{
+            state.answers.painType = painType.value;
+            painTypeOtherBox.style.display = (painType.value === "другое") ? "block" : "none";
+            renderReport();
+          });
+          painTypeOther?.addEventListener("input", ()=>{
+            state.answers.painTypeOther = painTypeOther.value;
+            renderReport();
+          });
+
+          $("triggersFood").value = state.answers.triggersFood || "";
+          $("triggersFood").addEventListener("change", (e)=>{
+            state.answers.triggersFood = e.target.value;
+            renderReport();
+          });
+
+          const m = $("movementWorse");
+          m.value = state.answers.movementWorse || "";
+          m.addEventListener("change", (e)=>{
+            state.answers.movementWorse = e.target.value;
+            renderReport();
+          });
+        }, 0);
+
+      } else if(c === "headache"){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label for="locationHead">Где именно болит?</label>
+              <select id="locationHead">
+                <option value="">Не знаю</option>
+                <option value="Лоб">Лоб</option>
+                <option value="Виски">Виски</option>
+                <option value="Затылок">Затылок</option>
+                <option value="С одной стороны">С одной стороны</option>
+                <option value="По всей голове">По всей голове</option>
+                <option value="Другое">Другое</option>
+              </select>
+            </div>
+            <div id="locationHeadOtherBox" style="display:none">
+              <label for="locationHeadOther">Если «Другое» — где?</label>
+              <input id="locationHeadOther" placeholder="Например: вокруг глаз" />
+            </div>
+          </div>
